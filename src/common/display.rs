@@ -30,12 +30,12 @@ impl From<PredifinedColors> for Color {
 
 impl Color {
     /// Converts the color to a background color escape sequence
-    fn into_background(&self) -> String {
+    pub fn into_background(&self) -> String {
         format!("\x1b[48;2;{};{};{}m", self.0, self.1, self.2)
     }
 
     /// Converts the color to a foreground color escape sequence
-    fn into_foreground(&self) -> String {
+    pub fn into_foreground(&self) -> String {
         format!("\x1b[38;2;{};{};{}m", self.0, self.1, self.2)
     }
 }
