@@ -6,6 +6,8 @@ use std::{
 
 use crossterm::event::{self, KeyCode, KeyEvent, KeyEventKind};
 
+use crate::common::display::{Color, PredifinedColors};
+
 /// Game state
 struct State {
     head: Point,
@@ -180,17 +182,27 @@ fn get_input() -> Option<Direction> {
 fn display_game(state: &State) -> io::Result<()> {
     let mut out = stdout();
     let mut output = "\x1b[2J\x1b[H".to_owned();
+    const RESET_COLOR: &str = "\x1b[0m";
     for y in 0..state.game_dimensions.1 {
         for x in 0..state.game_dimensions.0 {
             let cur_point = Point(x, y);
             if cur_point == state.head {
-                output.push('#');
+                output.push_str(&format!(
+                    "{}  {RESET_COLOR}",
+                    Color::from(PredifinedColors::Green).into_background(),
+                ));
             } else if state.body.contains(&cur_point) {
-                output.push('*');
+                output.push_str(&format!(
+                    "{}  {RESET_COLOR}",
+                    Color::from(PredifinedColors::Blue).into_background(),
+                ));
             } else if cur_point == state.apple {
-                output.push('O');
+                output.push_str(&format!(
+                    "{}  {RESET_COLOR}",
+                    Color::from(PredifinedColors::Red).into_background(),
+                ));
             } else {
-                output.push(' ');
+                output.push_str("  ");
             }
         }
         output.push_str("\n\r");
