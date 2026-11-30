@@ -4,7 +4,7 @@ use std::{
     time::Duration,
 };
 
-use crossterm::event::{self, KeyCode, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers};
+use crossterm::event::{self, KeyCode, KeyEvent, KeyEventKind};
 
 /// Game state
 struct State {
@@ -193,7 +193,7 @@ fn display_game(state: &State) -> io::Result<()> {
                 output.push(' ');
             }
         }
-        output.push('\n');
+        output.push_str("\n\r");
     }
     out.write_all(&mut output.as_bytes())?;
     out.flush()?;
