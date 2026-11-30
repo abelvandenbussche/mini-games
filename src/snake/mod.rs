@@ -1,5 +1,4 @@
 use std::{
-    error::Error,
     io::{self, Write, stdout},
     thread,
     time::Duration,
@@ -124,6 +123,7 @@ impl Point {
 pub fn snake_main() {
     let mut state = State::new((10, 10));
     let mut direction = Direction::North;
+    let mut failed = false;
 
     // Main game loop
     loop {
@@ -137,7 +137,11 @@ pub fn snake_main() {
         // Moving the snake
         let res = state.move_snake(direction);
         if let Err(_) = res {
-            break;
+            if failed {
+                break;
+            } else {
+                failed = true;
+            }
         }
 
         if state.head == state.apple {
