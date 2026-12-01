@@ -187,33 +187,32 @@ fn get_input() -> Option<Direction> {
 fn display_game(state: &State) -> io::Result<()> {
     let mut out = stdout();
     let mut output = "\x1b[2J\x1b[H".to_owned();
+    let mut previous_color = PredifinedColors::Black;
+    let mut current_color;
     const RESET_COLOR: &str = "\x1b[0m";
     for y in 0..state.game_dimensions.1 {
         for x in 0..state.game_dimensions.0 {
             let cur_point = Point(x, y);
-            if cur_point == state.head {
-                output.push_str(&format!(
-                    "{}  {RESET_COLOR}",
-                    Color::from(PredifinedColors::Green).into_background(),
-                ));
+            current_color = if cur_point == state.head {
+                PredifinedColors::Green
             } else if state.body.contains(&cur_point) {
-                output.push_str(&format!(
-                    "{}  {RESET_COLOR}",
-                    Color::from(PredifinedColors::Blue).into_background(),
-                ));
+                PredifinedColors::Aqua
             } else if cur_point == state.apple {
-                output.push_str(&format!(
-                    "{}  {RESET_COLOR}",
-                    Color::from(PredifinedColors::Red).into_background(),
-                ));
+                PredifinedColors::Red
             } else {
+                PredifinedColors::Yellow
+            };
+            if current_color != previous_color {
                 output.push_str(&format!(
-                    "{}  {RESET_COLOR}",
-                    Color::from(PredifinedColors::Yellow).into_background(),
+                    "{RESET_COLOR}{}",
+                    Color::from(current_color).into_background()
                 ));
             }
+            output.push_str("  ");
+            previous_color = current_color;
         }
-        output.push_str("\n\r");
+        output.push_str(&format!("\n\r{RESET_COLOR}"));
+        previous_color = PredifinedColors::Black;
     }
     out.write_all(&mut output.as_bytes())?;
     out.flush()?;

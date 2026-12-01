@@ -1,4 +1,5 @@
 /// A couple of predefined colors that can be converted to the `color` tuple struct
+#[derive(PartialEq, Eq, Clone, Copy)]
 pub enum PredifinedColors {
     White,
     Black,
