@@ -45,3 +45,16 @@ impl Color {
 pub const DEFAULT_FOREGROUND_ESCAPE: &str = "\x1b[39m";
 /// Returns the background to its default color
 pub const DEFAULT_BACKGROUND_ESCAPE: &str = "\x1b[49m";
+
+/// Represents a colored terminal cell
+pub struct Cell {
+    text: char,
+    foreground: Color,
+    background: Color,
+}
+
+/// A frame that is made up of rows of cells
+/// This frame can be turned into a drawable string
+pub struct Frame {
+    cells: Vec<Vec<Cell>>,
+}
