@@ -149,6 +149,8 @@ pub fn snake_main() {
             } else {
                 failed = true;
             }
+        } else {
+            failed = false;
         }
 
         if state.head == state.apple {
@@ -187,7 +189,7 @@ fn get_input() -> Option<Direction> {
 fn display_game(state: &State) -> io::Result<()> {
     let mut out = stdout();
     let mut output = "\x1b[2J\x1b[H".to_owned();
-    let mut previous_color = PredifinedColors::Black;
+    let mut previous_color = None;
     let mut current_color;
     const RESET_COLOR: &str = "\x1b[0m";
     for y in 0..state.game_dimensions.1 {
@@ -200,19 +202,21 @@ fn display_game(state: &State) -> io::Result<()> {
             } else if cur_point == state.apple {
                 PredifinedColors::Red
             } else {
-                PredifinedColors::Yellow
+                PredifinedColors::Black
             };
-            if current_color != previous_color {
+            if previous_color.is_none()
+                || (previous_color.is_some() && previous_color.unwrap() != current_color)
+            {
                 output.push_str(&format!(
                     "{RESET_COLOR}{}",
                     Color::from(current_color).into_background()
                 ));
             }
             output.push_str("  ");
-            previous_color = current_color;
+            previous_color = Some(current_color);
         }
         output.push_str(&format!("\n\r{RESET_COLOR}"));
-        previous_color = PredifinedColors::Black;
+        previous_color = None;
     }
     out.write_all(&mut output.as_bytes())?;
     out.flush()?;
