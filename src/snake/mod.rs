@@ -92,6 +92,10 @@ impl State {
             self.growing = false;
         }
         self.body.insert(0, original_pos);
+
+        if self.body.contains(&self.head) {
+            return Err(());
+        }
         Ok(())
     }
     /// Grow and relocate the apple
