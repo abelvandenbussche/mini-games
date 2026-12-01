@@ -12,6 +12,9 @@ mod flappy_bird;
 mod mine_sweeper;
 mod snake;
 mod tetris;
+// Tic tac toe
+// Battleship
+// Pong
 
 fn main() {
     enable_raw_mode().expect("Unable to enable raw mode");
