@@ -40,3 +40,8 @@ impl Color {
         format!("\x1b[38;2;{};{};{}m", self.0, self.1, self.2)
     }
 }
+
+/// Returns the foreground to its default color
+pub const DEFAULT_FOREGROUND_ESCAPE: &str = "\x1b[39m";
+/// Returns the background to its default color
+pub const DEFAULT_BACKGROUND_ESCAPE: &str = "\x1b[49m";
