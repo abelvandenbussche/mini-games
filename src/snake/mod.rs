@@ -119,9 +119,10 @@ struct Point(u32, u32);
 
 impl Point {
     /// Generate a point at a random position
-    fn random_point(width: u32, height: u32) -> Self {
-        let x = rand::random_range(0..width);
-        let y = rand::random_range(0..height);
+    /// Within the given board restraints
+    fn random_point(board_width: u32, board_height: u32) -> Self {
+        let x = rand::random_range(0..board_width);
+        let y = rand::random_range(0..board_height);
         Self(x, y)
     }
 }
@@ -206,7 +207,10 @@ fn display_game(state: &State) -> io::Result<()> {
                     Color::from(PredifinedColors::Red).into_background(),
                 ));
             } else {
-                output.push_str("  ");
+                output.push_str(&format!(
+                    "{}  {RESET_COLOR}",
+                    Color::from(PredifinedColors::Yellow).into_background(),
+                ));
             }
         }
         output.push_str("\n\r");
