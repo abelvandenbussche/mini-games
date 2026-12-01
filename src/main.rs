@@ -1,7 +1,4 @@
-use std::{
-    char,
-    io::{Write, stdin, stdout},
-};
+use std::io::{Write, stdout};
 
 use crossterm::{
     event::{self, Event, KeyCode, KeyEvent, KeyModifiers},
@@ -12,6 +9,7 @@ use crate::{snake::snake_main, tetris::tetris_main};
 
 mod common;
 mod flappy_bird;
+mod mine_sweeper;
 mod snake;
 mod tetris;
 
@@ -24,6 +22,7 @@ fn main() {
         println!("1) Tetris\r");
         println!("2) Flappy bird\r");
         println!("3) Snake\r");
+        println!("4) Mine sweeper\r");
         print!(": ");
         let _ = stdout().flush();
 
@@ -33,6 +32,7 @@ fn main() {
             "1" | "tetris" => tetris_main(),
             "2" | "flappy bird" => {}
             "3" | "snake" => snake_main(),
+            "4" | "mine sweeper" => {}
             _ => println!("\"{selection}\" is not a valid option, \"exit\" to quit!"),
         }
     }
