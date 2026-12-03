@@ -1,21 +1,13 @@
 use std::{
     io::{self, Write, stdout},
-    thread,
+    iter::successors,
+    mem, thread,
     time::Duration,
 };
 
 use crossterm::event::{self, KeyCode, KeyEvent, KeyEventKind};
 
 use crate::common::display::{Color, PredifinedColors};
-
-/// Game state
-struct State {
-    head: Point,
-    body: Vec<Point>,
-    apple: Point,
-    game_dimensions: (u32, u32),
-    growing: bool,
-}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Direction {
@@ -37,23 +29,27 @@ impl Direction {
     }
 }
 
-impl State {
-    /// Create a new game state
-    fn new(board_size: (u32, u32)) -> Self {
-        let head_pos = Point(board_size.0.div_ceil(2), board_size.1.div_ceil(2));
-        let mut body = vec![];
-        for i in 1..5 {
-            body.push(Point(head_pos.0, head_pos.1 + i));
-        }
+/// Snake state
+#[derive(Clone)]
+struct Snake {
+    head: Point,
+    body: Vec<Point>,
+    growing: bool,
+}
+
+impl Snake {
+    fn new(head: Point, initial_tail_length: usize) -> Self {
+        let body: Vec<Point> = successors(Some(head), |prev| Some(Point(prev.0, prev.1 + 1)))
+            .take(initial_tail_length)
+            .collect();
         Self {
-            head: head_pos,
+            head,
             body: body,
-            apple: Point::random_point(board_size.0, board_size.1),
-            game_dimensions: board_size,
             growing: false,
         }
     }
-    fn move_snake(&mut self, direction: Direction) -> Result<(), ()> {
+
+    fn advance(&mut self, direction: Direction, game_dimensions: (u32, u32)) -> Result<(), ()> {
         let original_pos = self.head;
         match direction {
             Direction::North => {
@@ -64,14 +60,14 @@ impl State {
                 }
             }
             Direction::East => {
-                if self.head.0 < self.game_dimensions.0 - 1 {
+                if self.head.0 < game_dimensions.0 - 1 {
                     self.head.0 += 1;
                 } else {
                     return Err(());
                 }
             }
             Direction::South => {
-                if self.head.1 < self.game_dimensions.1 - 1 {
+                if self.head.1 < game_dimensions.1 - 1 {
                     self.head.1 += 1;
                 } else {
                     return Err(());
@@ -98,15 +94,39 @@ impl State {
         }
         Ok(())
     }
+}
+
+/// Game state
+#[derive(Clone)]
+struct State {
+    snake: Snake,
+    apple: Point,
+    game_dimensions: (u32, u32),
+}
+
+impl State {
+    /// Create a new game state
+    fn new(board_size: (u32, u32)) -> Self {
+        let head_pos = Point(board_size.0.div_ceil(2), board_size.1.div_ceil(2));
+        Self {
+            snake: Snake::new(head_pos, 4),
+            apple: Point::random_point(board_size.0, board_size.1),
+            game_dimensions: board_size,
+        }
+    }
     /// Grow and relocate the apple
     fn collect_apple(&mut self) {
         self.apple = self.random_exclusive_point();
-        self.growing = true;
+        self.snake.growing = true;
     }
+    fn move_snake(&mut self, direction: Direction) -> Result<(), ()> {
+        self.snake.advance(direction, self.game_dimensions)
+    }
+
     /// Generate a random point that is not on the snake or apple
     fn random_exclusive_point(&self) -> Point {
         let mut point = Point::random_point(self.game_dimensions.0, self.game_dimensions.1);
-        while point == self.head || point == self.apple || self.body.contains(&point) {
+        while point == self.snake.head || point == self.apple || self.snake.body.contains(&point) {
             point = Point::random_point(self.game_dimensions.0, self.game_dimensions.1);
         }
         point
@@ -129,6 +149,8 @@ impl Point {
 
 pub fn snake_main() {
     let mut state = State::new((10, 10));
+    let mut previous_snake_state = state.snake.clone();
+
     let mut direction = Direction::North;
     let mut failed = false;
 
@@ -147,16 +169,18 @@ pub fn snake_main() {
             if failed {
                 break;
             } else {
+                mem::swap(&mut state.snake, &mut previous_snake_state);
                 failed = true;
             }
         } else {
             failed = false;
         }
 
-        if state.head == state.apple {
+        if state.snake.head == state.apple {
             state.collect_apple();
         }
         display_game(&state).expect("Error while updating display");
+        previous_snake_state = state.snake.clone();
         thread::sleep(Duration::from_millis(100));
     }
     println!("Game over");
@@ -195,9 +219,9 @@ fn display_game(state: &State) -> io::Result<()> {
     for y in 0..state.game_dimensions.1 {
         for x in 0..state.game_dimensions.0 {
             let cur_point = Point(x, y);
-            current_color = if cur_point == state.head {
+            current_color = if cur_point == state.snake.head {
                 PredifinedColors::Green
-            } else if state.body.contains(&cur_point) {
+            } else if state.snake.body.contains(&cur_point) {
                 PredifinedColors::Aqua
             } else if cur_point == state.apple {
                 PredifinedColors::Red
