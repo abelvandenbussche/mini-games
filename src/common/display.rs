@@ -58,3 +58,17 @@ pub struct Cell {
 pub struct Frame {
     cells: Vec<Vec<Cell>>,
 }
+
+impl Frame {
+    /// Draws the frame to the terminal buffer clearing everything
+    pub fn create_drawable(&self) -> String {
+        let mut output = String::new();
+        let mut previous_color = Color::from(PredifinedColors::Black);
+        for row in &self.cells {
+            for cell in row {
+                output.push(cell.text);
+            }
+        }
+        output
+    }
+}
